@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KSATRIA BIMA SENA — Live</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 24px 16px; background: #f4f6f9; color: #1f2937; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .brand-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .brand-left { display: flex; align-items: center; gap: 14px; }
+    .brand-logo { width: 68px; height: 68px; object-fit: contain; border-radius: 10px; background: #111827; border: 2px solid #eab308; padding: 4px; flex-shrink: 0; }
+    h1 { margin: 0 0 4px; font-size: 1.55rem; color: #111827; }
+    h2 { margin: 0 0 12px; font-size: 1.15rem; color: #111827; }
+    .subtitle { margin: 0; color: #6b7280; font-size: 0.9rem; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .clock { background: #fef9c3; color: #854d0e; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; }
+    .sync-pill { padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+    .sync-pill.live { background: #dcfce7; color: #166534; }
+    .lock-pill { padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; }
+    .lock-pill.locked { background: #fee2e2; color: #991b1b; }
+    .lock-pill.unlocked { background: #dcfce7; color: #166534; }
+    .share-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding: 10px 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; }
+    .share-bar input { flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.88rem; background: #fff; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; }
+    input[type="text"], input[type="date"] { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 12px; font-size: 0.95rem; }
+    .selfie-box { border: 1px dashed #9ca3af; border-radius: 10px; padding: 12px; margin-bottom: 14px; background: #f9fafb; }
+    .cam-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    video, .preview-img { width: 100%; max-width: 200px; border-radius: 8px; display: block; margin-top: 8px; border: 1px solid #e5e7eb; }
+    .btn { padding: 9px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+    .btn-primary { background: #111827; color: #facc15; }
+    .btn-cam { background: #0f766e; color: #fff; }
+    .btn-hadir { background: #16a34a; color: #fff; }
+    .btn-izin { background: #eab308; color: #111827; }
+    .btn-sakit { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #0ea5e9; color: #fff; }
+    .btn-muted { background: #e5e7eb; color: #1f2937; }
+    .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-lock { background: #334155; color: #fff; }
+    .member-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .member-card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+    .member-head { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #eab308; background: #e5e7eb; flex-shrink: 0; }
+    .member-name { font-weight: 700; font-size: 0.98rem; color: #111827; }
+    .member-meta { font-size: 0.8rem; color: #6b7280; }
+    .status-today { font-size: 0.8rem; font-weight: 600; }
+    .mini-counts { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.78rem; font-weight: 600; }
+    .mini-counts span { padding: 2px 8px; border-radius: 999px; background: #f3f4f6; color: #374151; }
+    .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .quick-actions .btn { padding: 8px 6px; font-size: 0.82rem; }
+    .member-foot { display: flex; justify-content: space-between; align-items: center; }
+    details summary { cursor: pointer; font-weight: 700; color: #854d0e; list-style: none; }
+    details[open] summary { margin-bottom: 12px; }
+    .edit-only { display: none; }
+    body.edit-allowed .edit-only { display: inline-block; }
+    body.edit-allowed details.edit-only { display: block; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+    th { background: #f9fafb; font-weight: 600; }
+    .num { text-align: center; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .hadir { background: #dcfce7; color: #166534; }
+    .izin { background: #fef9c3; color: #854d0e; }
+    .sakit { background: #fee2e2; color: #991b1b; }
+    .empty { text-align: center; color: #6b7280; padding: 18px 0; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+    .filter-row input[type="date"] { width: auto; margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="brand-header">
+        <div class="brand-left">
+          <img
+            id="brandLogo"
+            class="brand-logo"
+            src="Bima sena.jpeg"
+            alt="Logo KSATRIA BIMA SENA"
+            onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22><rect width=%2280%22 height=%2280%22 rx=%2212%22 fill=%22%23111827%22/><text x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2211%22 font-weight=%22bold%22 fill=%22%23facc15%22>BIMA SENA</text></svg>');"
+          />
+          <div>
+            <h1>KSATRIA BIMA SENA</h1>
+            <p class="subtitle">Daftar nama yang diatur pemilik tampil live ke semua pemegang link absen.</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="syncBadge" class="sync-pill">Mode Lokal (Offline)</span>
+          <span id="lockBadge" class="lock-pill locked">Mode Edit: Terkunci</span>
+          <button type="button" id="toggleEditBtn" class="btn btn-lock" onclick="toggleEditMode()">Buka Kunci Edit</button>
+          <div class="clock" id="liveClock">Memuat waktu...</div>
+        </div>
+      </div>
+
+      <div class="share-bar">
+        <strong style="font-size:0.85rem;">Link Absen:</strong>
+        <input type="text" id="shareLinkInput" readonly />
+        <button type="button" class="btn btn-secondary" onclick="copyShareLink()">Salin Link</button>
+      </div>
+
+      <details id="addMemberDetails" class="edit-only">
+        <summary>+ Tambah / Daftarkan Peserta Baru (Sekali Saja)</summary>
+        <form id="memberForm">
+          <div class="grid-2">
+            <div>
+              <label for="nama">Nama Lengkap</label>
+              <input type="text" id="nama" placeholder="Contoh: Siti Rahma" required />
+            </div>
+            <div>
+              <label for="tanggalLahir">Tanggal Lahir</label>
+              <input type="date" id="tanggalLahir" required />
+            </div>
+          </div>
+
+          <div class="selfie-box">
+            <label>Foto Profil / Selfie (Auto-Kompres Maks. 240px)</label>
+            <div class="cam-actions">
+              <button type="button" class="btn btn-cam" id="startCamBtn">Buka Kamera</button>
+              <button type="button" class="btn btn-cam" id="captureBtn" disabled>Ambil Foto</button>
+              <button type="button" class="btn btn-danger" id="stopCamBtn" disabled>Tutup Kamera</button>
+            </div>
+            <input type="file" id="uploadFoto" accept="image/*" capture="user" />
+            <video id="video" autoplay playsinline style="display:none;"></video>
+            <canvas id="canvas" style="display:none;"></canvas>
+            <img id="previewFoto" class="preview-img" alt="Pratinjau foto" style="display:none;" />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Simpan ke Daftar Peserta</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="top-bar">
+        <h2>Absen Hari Ini (<span id="todayLabel"></span>)</h2>
+        <input type="text" id="searchMember" placeholder="Cari nama peserta..." style="max-width:240px; margin-bottom:0;" />
+      </div>
+      <div class="member-list" id="memberList"></div>
+    </div>
+
+    <div class="card">
+      <div class="top-bar">
+        <h2>Rekap Total per Peserta</h2>
+        <button type="button" class="btn btn-secondary" onclick="exportRecapCSV()">Ekspor Rekap CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Peserta</th>
+              <th>Tanggal Lahir</th>
+              <th style="text-align:center;">Total Hadir</th>
+              <th style="text-align:center;">Total Izin</th>
+              <th style="text-align:center;">Total Sakit</th>
+              <th style="text-align:center;">Total Tercatat</th>
+            </tr>
+          </thead>
+          <tbody id="recapBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top-bar">
+        <h2>Riwayat Absensi (<span id="logCount">0</span>)</h2>
+        <div class="filter-row">
+          <input type="date" id="filterDate" title="Filter tanggal absen" />
+          <button type="button" class="btn btn-muted" onclick="resetFilter()">Semua Tanggal</button>
+          <button type="button" class="btn btn-secondary" onclick="exportCSV()">Ekspor Riwayat CSV</button>
+          <button type="button" class="btn btn-danger edit-only" onclick="clearLogs()">Hapus Riwayat</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Peserta</th>
+              <th>Tanggal Lahir</th>
+              <th>Status</th>
+              <th>Jam</th>
+              <th class="edit-only">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tempel URL Web App Google Apps Script Anda di sini:
+    const APPS_SCRIPT_URL = '';
+    const DEFAULT_ROOM = 'samudra-01';
+    const EDIT_PIN = 'KBS01';
+    const MAX_DIM = 240;
+    const JPEG_QUALITY = 0.6;
+    const POLL_MS = 5000;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = (urlParams.get('room') || DEFAULT_ROOM).replace(/[^a-zA-Z0-9_-]/g, '');
+    const MEMBERS_KEY = `samudra_members_${roomId}`;
+    const LOGS_KEY = `samudra_logs_${roomId}`;
+    const EDIT_MODE_KEY = 'samudra_edit_allowed_v1';
+
+    let members = JSON.parse(localStorage.getItem(MEMBERS_KEY)) || [];
+    let logs = JSON.parse(localStorage.getItem(LOGS_KEY)) || [];
+    let isEditAllowed = localStorage.getItem(EDIT_MODE_KEY) === 'true';
+    let photoDataUrl = '';
+    let stream = null;
+    let isSyncing = false;
+
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const previewFoto = document.getElementById('previewFoto');
+    const startCamBtn = document.getElementById('startCamBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const stopCamBtn = document.getElementById('stopCamBtn');
+    const uploadFoto = document.getElementById('uploadFoto');
+    const searchMember = document.getElementById('searchMember');
+    const filterDate = document.getElementById('filterDate');
+    const shareLinkInput = document.getElementById('shareLinkInput');
+
+    const baseUrl = window.location.href.split('?')[0];
+    shareLinkInput.value = `${baseUrl}?room=${encodeURIComponent(roomId)}`;
+
+    function copyShareLink() {
+      navigator.clipboard?.writeText(shareLinkInput.value);
+      alert('Link absen disalin: ' + shareLinkInput.value);
+    }
+
+    function setSyncStatus(text, isLive) {
+      const badge = document.getElementById('syncBadge');
+      badge.textContent = text;
+      badge.classList.toggle('live', Boolean(isLive));
+    }
+
+    function applyEditUI() {
+      document.body.classList.toggle('edit-allowed', isEditAllowed);
+      const badge = document.getElementById('lockBadge');
+      const btn = document.getElementById('toggleEditBtn');
+      if (isEditAllowed) {
+        badge.textContent = 'Mode Edit: Diizinkan';
+        badge.className = 'lock-pill unlocked';
+        btn.textContent = 'Kunci Edit';
+      } else {
+        badge.textContent = 'Mode Edit: Terkunci';
+        badge.className = 'lock-pill locked';
+        btn.textContent = 'Buka Kunci Edit';
+        document.getElementById('addMemberDetails').open = false;
+        stopCamera();
+      }
+      renderAll();
+    }
+
+    function toggleEditMode() {
+      if (isEditAllowed) {
+        isEditAllowed = false;
+        localStorage.setItem(EDIT_MODE_KEY, 'false');
+        applyEditUI();
+        return;
+      }
+      const pin = prompt('Masukkan PIN untuk mengizinkan edit data:');
+      if (pin === null) return;
+      if (pin === EDIT_PIN) {
+        isEditAllowed = true;
+        localStorage.setItem(EDIT_MODE_KEY, 'true');
+        applyEditUI();
+      } else {
+        alert('PIN salah.');
+      }
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = now.toLocaleString('id-ID', {
+        weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      document.getElementById('todayLabel').textContent = formatTanggal(getTodayISO());
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function formatTanggal(isoDate) {
+      if (!isoDate) return '-';
+      const [y, m, d] = String(isoDate).split('-');
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      return `${parseInt(d, 10)} ${bulan[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text || '';
+      return div.innerHTML;
+    }
+
+    function compressSource(source, w, h) {
+      const scale = Math.min(1, MAX_DIM / Math.max(w, h));
+      const tw = Math.max(1, Math.round(w * scale));
+      const th = Math.max(1, Math.round(h * scale));
+      canvas.width = tw;
+      canvas.height = th;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, tw, th);
+      ctx.drawImage(source, 0, 0, tw, th);
+      return canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+    }
+
+    function setPreview(url) {
+      photoDataUrl = url;
+      previewFoto.src = url || '';
+      previewFoto.style.display = url ? 'block' : 'none';
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      video.style.display = 'none';
+      captureBtn.disabled = true;
+      stopCamBtn.disabled = true;
+    }
+
+    startCamBtn.addEventListener('click', async () => {
+      if (!isEditAllowed) return;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        captureBtn.disabled = false;
+        stopCamBtn.disabled = false;
+      } catch {
+        alert('Kamera tidak tersedia. Silakan unggah file foto.');
+      }
+    });
+
+    captureBtn.addEventListener('click', () => {
+      if (!stream) return;
+      setPreview(compressSource(video, video.videoWidth || 320, video.videoHeight || 240));
+      stopCamera();
+    });
+
+    stopCamBtn.addEventListener('click', stopCamera);
+
+    uploadFoto.addEventListener('change', (e) => {
+      if (!isEditAllowed) return;
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => setPreview(compressSource(img, img.naturalWidth, img.naturalHeight));
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function getCountsForMember(memberId) {
+      let hadir = 0, izin = 0, sakit = 0;
+      logs.forEach(l => {
+        if (l.memberId !== memberId) return;
+        if (l.status === 'Hadir') hadir++;
+        else if (l.status === 'Izin') izin++;
+        else if (l.status === 'Sakit') sakit++;
+      });
+      return { hadir, izin, sakit, total: hadir + izin + sakit };
+    }
+
+    async function pullFromSheets() {
+      if (!APPS_SCRIPT_URL || isSyncing) return;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?room=${encodeURIComponent(roomId)}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.members) && Array.isArray(data.logs)) {
+          members = data.members;
+          logs = data.logs;
+          localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
+          localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+          renderAll();
+          setSyncStatus(`Live Sheets: ${roomId}`, true);
+        }
+      } catch {
+        setSyncStatus('Lokal (Sync Gagal)', false);
+      }
+    }
+
+    async function pushToSheets() {
+      if (!APPS_SCRIPT_URL) return;
+      isSyncing = true;
+      setSyncStatus('Menyimpan Live...', true);
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ room: roomId, members, logs })
+        });
+        setSyncStatus(`Live Sheets: ${roomId}`, true);
+      } catch {
+        setSyncStatus('Lokal (Sync Gagal)', false);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function saveAll() {
+      localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+      renderAll();
+      pushToSheets();
+    }
+
+    document.getElementById('memberForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!isEditAllowed) return alert('Mode edit sedang dikunci.');
+      members.push({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        nama: document.getElementById('nama').value.trim(),
+        tanggalLahir: document.getElementById('tanggalLahir').value,
+        foto: photoDataUrl || ''
+      });
+      saveAll();
+      this.reset();
+      setPreview('');
+      stopCamera();
+      document.getElementById('addMemberDetails').open = false;
+    });
+
+    function markAttendance(memberId, status) {
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      const today = getTodayISO();
+      const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const idx = logs.findIndex(l => l.memberId === memberId && l.tanggal === today);
+      const entry = {
+        id: idx >= 0 ? logs[idx].id : 'l_' + Date.now(),
+        memberId: member.id,
+        nama: member.nama,
+        tanggalLahir: member.tanggalLahir,
+        foto: member.foto,
+        tanggal: today,
+        jam,
+        status
+      };
+      if (idx >= 0) logs[idx] = entry;
+      else logs.unshift(entry);
+      saveAll();
+    }
+
+    function deleteMember(memberId) {
+      if (!isEditAllowed) return alert('Mode edit sedang dikunci.');
+      if (!confirm('Hapus peserta ini dari daftar harian?')) return;
+      members = members.filter(m => m.id !== memberId);
+      saveAll();
+    }
+
+    function deleteLog(logId) {
+      if (!isEditAllowed) return alert('Mode edit sedang dikunci.');
+      logs = logs.filter(l => l.id !== logId);
+      saveAll();
+    }
+
+    function clearLogs() {
+      if (!isEditAllowed) return alert('Mode edit sedang dikunci.');
+      if (!logs.length || !confirm('Hapus semua riwayat absensi?')) return;
+      logs = [];
+      saveAll();
+    }
+
+    function resetFilter() {
+      filterDate.value = '';
+      renderLogs();
+    }
+
+    const fallbackAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#e5e7eb"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="22" fill="#6b7280">?</text></svg>');
+
+    function renderMembers() {
+      const container = document.getElementById('memberList');
+      const q = searchMember.value.trim().toLowerCase();
+      const today = getTodayISO();
+      const filtered = members.filter(m => String(m.nama || '').toLowerCase().includes(q));
+      if (!filtered.length) {
+        container.innerHTML = isEditAllowed
+          ? '<div class="empty">Belum ada peserta. Klik <strong>+ Tambah / Daftarkan Peserta Baru</strong>.</div>'
+          : '<div class="empty">Belum ada peserta yang diatur pemilik.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map(m => {
+        const todayLog = logs.find(l => l.memberId === m.id && l.tanggal === today);
+        const counts = getCountsForMember(m.id);
+        const statusText = todayLog
+          ? `Hari ini: <span class="badge ${String(todayLog.status).toLowerCase()}">${escapeHtml(todayLog.status)}</span> (${escapeHtml(todayLog.jam)})`
+          : 'Hari ini: Belum absen';
+        return `
+          <div class="member-card">
+            <div class="member-head">
+              <img class="avatar" src="${m.foto || fallbackAvatar}" alt="${escapeHtml(m.nama)}" />
+              <div>
+                <div class="member-name">${escapeHtml(m.nama)}</div>
+                <div class="member-meta">Lahir: ${formatTanggal(m.tanggalLahir)}</div>
+              </div>
+            </div>
+            <div class="status-today">${statusText}</div>
+            <div class="mini-counts">
+              <span>Hadir: ${counts.hadir}</span>
+              <span>Izin: ${counts.izin}</span>
+              <span>Sakit: ${counts.sakit}</span>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="btn btn-hadir" onclick="markAttendance('${m.id}', 'Hadir')">Hadir</button>
+              <button type="button" class="btn btn-izin" onclick="markAttendance('${m.id}', 'Izin')">Izin</button>
+              <button type="button" class="btn btn-sakit" onclick="markAttendance('${m.id}', 'Sakit')">Sakit</button>
+            </div>
+            <div class="member-foot">
+              <span class="member-meta">Klik ulang untuk ubah status</span>
+              <button type="button" class="btn btn-danger edit-only" onclick="deleteMember('${m.id}')">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecap() {
+      const tbody = document.getElementById('recapBody');
+      if (!members.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Belum ada peserta terdaftar.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = members.map(m => {
+        const c = getCountsForMember(m.id);
+        return `
+          <tr>
+            <td><div style="display:flex;align-items:center;gap:8px;"><img class="avatar" style="width:36px;height:36px;" src="${m.foto || fallbackAvatar}" alt="${escapeHtml(m.nama)}" /><strong>${escapeHtml(m.nama)}</strong></div></td>
+            <td>${formatTanggal(m.tanggalLahir)}</td>
+            <td class="num"><span class="badge hadir">${c.hadir}</span></td>
+            <td class="num"><span class="badge izin">${c.izin}</span></td>
+            <td class="num"><span class="badge sakit">${c.sakit}</span></td>
+            <td class="num">${c.total}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById('logBody');
+      const selectedDate = filterDate.value;
+      const filtered = selectedDate ? logs.filter(l => l.tanggal === selectedDate) : logs;
+      document.getElementById('logCount').textContent = filtered.length;
+      const colSpan = isEditAllowed ? 6 : 5;
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="empty">Belum ada catatan absensi.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(l => `
+        <tr>
+          <td>${formatTanggal(l.tanggal)}</td>
+          <td><div style="display:flex;align-items:center;gap:8px;"><img class="avatar" style="width:36px;height:36px;" src="${l.foto || fallbackAvatar}" alt="${escapeHtml(l.nama)}" /><strong>${escapeHtml(l.nama)}</strong></div></td>
+          <td>${formatTanggal(l.tanggalLahir)}</td>
+          <td><span class="badge ${String(l.status).toLowerCase()}">${escapeHtml(l.status)}</span></td>
+          <td>${escapeHtml(l.jam)}</td>
+          <td class="edit-only"><button type="button" class="btn btn-danger" onclick="deleteLog('${l.id}')">Hapus</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderMembers();
+      renderRecap();
+      renderLogs();
+    }
+
+    function exportRecapCSV() {
+      if (!members.length) return alert('Belum ada data peserta.');
+      let csv = 'Nama,Tanggal Lahir,Total Hadir,Total Izin,Total Sakit,Total Tercatat\n';
+      members.forEach(m => {
+        const c = getCountsForMember(m.id);
+        csv += `"${m.nama}","${m.tanggalLahir}",${c.hadir},${c.izin},${c.sakit},${c.total}\n`;
+      });
+      downloadCSV(csv, `rekap-${roomId}.csv`);
+    }
+
+    function exportCSV() {
+      if (!logs.length) return alert('Belum ada riwayat.');
+      let csv = 'Tanggal,Jam,Nama,Tanggal Lahir,Status\n';
+      logs.forEach(l => {
+        csv += `"${l.tanggal}","${l.jam}","${l.nama}","${l.tanggalLahir}","${l.status}"\n`;
+      });
+      downloadCSV(csv, `riwayat-${roomId}.csv`);
+    }
+
+    function downloadCSV(csv, filename) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    searchMember.addEventListener('input', renderMembers);
+    filterDate.addEventListener('change', renderLogs);
+
+    applyEditUI();
+    if (APPS_SCRIPT_URL) {
+      setSyncStatus(`Live Sheets: ${roomId}`, true);
+      pullFromSheets();
+      setInterval(pullFromSheets, POLL_MS);
+    }
+  </script>
+</body>
+</html>
